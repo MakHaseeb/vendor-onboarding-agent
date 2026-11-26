@@ -1,0 +1,50 @@
+{
+  "as_of": "2026-11-25",
+  "vendors": [
+    {
+      "id": "01_gulf_shine",
+      "company_name": "Gulf Shine Facilities LLC",
+      "licence_number": "DED-100201",
+      "licence_expiry": "2027-06-30",
+      "trn": "100234567800003",
+      "expected_decision": "approve",
+      "reason": "Everything is valid."
+    },
+    {
+      "id": "02_desert_breeze",
+      "company_name": "Desert Breeze AC Services",
+      "licence_number": "DED-100202",
+      "licence_expiry": "2027-03-15",
+      "trn": "100345678900003",
+      "expected_decision": "approve",
+      "reason": "Everything is valid."
+    },
+    {
+      "id": "03_al_noor",
+      "company_name": "Al Noor Cleaning Services",
+      "licence_number": "DED-100203",
+      "licence_expiry": "2026-12-07",
+      "trn": "100456789000003",
+      "expected_decision": "request_documents",
+      "reason": "Licence expires in 12 days. Policy needs at least 30 days."
+    },
+    {
+      "id": "04_emirates_secure",
+      "company_name": "Emirates Secure Guarding LLC",
+      "licence_number": "DED-100204",
+      "licence_expiry": "2027-09-01",
+      "trn": "10056789010003",
+      "expected_decision": "request_documents",
+      "reason": "TRN has 14 digits. It must be exactly 15."
+    },
+    {
+      "id": "05_palm_grove",
+      "company_name": "Palm Grove Landscaping",
+      "licence_number": "DED-100205",
+      "licence_expiry": "2026-11-22",
+      "trn": "100678901200003",
+      "expected_decision": "request_documents",
+      "reason": "Licence expired 3 days ago."
+    }
+  ]
+}

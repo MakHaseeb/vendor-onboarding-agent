@@ -1,0 +1,17 @@
+# Secrets: API keys live here, never commit them
+.env
+*.json.key
+credentials.json
+
+# Our private Python box and Python junk
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Saved AI answers (cache) and local vector database
+.cache/
+chroma_db/
+
+# Mac junk
+.DS_Store
