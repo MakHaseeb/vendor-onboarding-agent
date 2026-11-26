@@ -57,8 +57,21 @@ Both MUST steps (Step 3 extract.py, Step 4 rules.py) are built, tested and check
 ## Day 4 is done
 Both MUST steps (Step 5 policy.md and rag.py, Step 6 eval_retrieval.py) are built, tested and checked.
 
-## Where we stopped
-End of Day 4. Owner is deciding whether to start Day 5 now. Day 4 work is NOT committed yet (last commit cb7fbcc covers Days 1 to 3 only).
+## Day 5 is done
+Both MUST steps (Step 7 decide.py, Step 8 sheet.py with a real Google Sheet test) are built, tested and checked. Open: /submit is not yet connected to decide + sheet (not listed in PLAN.md; propose doing it first thing on Day 6 or as a small extra step). Steps 7 and 8 are not committed yet. The optional review page was not done. 46 tests passing.
+
+## Where we stopped (older note, Day 4)
+End of Day 4. Day 4 committed locally (3894736, on top of cb7fbcc for Days 1 to 3; not pushed). Owner was told what Day 5 involves (about 3 hours) and chose to take a break. Day 5 not started. Resume at Day 5 Step 7 when the owner says so; start with the 5 to 6 line recap.
+
+## Day 5 progress
+- Step 7 BUILT (owner approved the plan): app/decide.py (LangGraph: extract, rules, policy lookup; forks give approve / request_documents / human_review; our own code writes the policy questions; unverified policy answer still asks for documents without a quote), tests/test_decide.py (5 tests, fake AI). langgraph added to requirements.txt. 42 tests passing. Not yet connected to /submit. Owner check question and exercise: not yet given. Step 8 (Google Sheet) not started.
+
+- Step 7 check question answered (3/5), model answer given, no doubts. Step 7 not committed yet.
+- Step 8 code BUILT: app/sheet.py (open_worksheet, save_vendor: TRN is the key, 3 tries, returns added / duplicate / failed), tests/test_sheet.py (4 tests, fake sheet). gspread added to requirements.txt; .env.example has GOOGLE_SHEET_ID and GOOGLE_CREDENTIALS. 46 tests passing. NEXT: owner does the Google Cloud setup (service account key saved as credentials.json, sheet shared with the robot email, GOOGLE_SHEET_ID in .env), then one real test with a SAMPLE vendor. Owner check question and exercise for Step 8 not yet given.
+
+- Step 8 REAL TEST PASSED: owner finished the Google Cloud setup (no card asked). credentials.json (renamed from credentials.json.json, git-ignored) and GOOGLE_SHEET_ID in .env (owner pasted the full URL; fixed to the id only). A SAMPLE vendor was added once, and the second try returned "duplicate". One test row "SAMPLE Test Vendor" is in the sheet. Step 8 owner check question not yet asked. Steps 7 and 8 not committed; /submit not yet connected to decide + sheet.
+
+- Step 8 check question asked (3 numbered parts): scores 2, 1 and 4 out of 5, model answer given. Owner asked for numbered questions and per-question scores, saved as PLAN.md rules 15 to 17 (also: keep the same style after compaction). Waiting for the owner's doubts on that answer.
 
 ## Next
 - Day 5 MUST: Step 7 LangGraph decision (approve, request documents, human review); Step 8 save approved vendors to a Google Sheet with a service account, TRN as the key, retries. OPTIONAL: simple review page. Day 5 will connect the rules to the RAG automatically and needs a free Google service account (check for any card request first).
