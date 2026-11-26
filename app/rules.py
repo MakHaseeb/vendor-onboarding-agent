@@ -1,34 +1,26 @@
-"""Step 4: exact rule checks in plain Python. No AI here, on purpose.
-
-Code never guesses: the same input always gives the same answer.
-"""
+# Step 4: exact rule checks in plain Python. No AI here, on purpose.
+# Rule 1: licence valid for at least 30 more days. Rule 2: TRN is exactly 15 digits.
 import re
 from datetime import date
 
 from app.schema import VendorDocument
 
-MIN_DAYS = 30  # policy: licence must be valid for at least 30 more days
+MIN_DAYS = 30
 
-# Exactly 15 characters, each one a digit 0-9. fullmatch() = the WHOLE text must match.
-# (We avoid .isdigit() because it also accepts odd characters like superscript digits.)
 TRN_PATTERN = re.compile(r"[0-9]{15}")
 
 
+# Writes a number of days nicely: "1 day" or "12 days".
 def _days(n: int) -> str:
     return f"{n} day" if n == 1 else f"{n} days"
 
 
+# Checks one vendor against both rules and returns passed or not, plus a list
+# of problems. It gets "today" as an input so tests give the same answer every day.
 def check_rules(vendor: VendorDocument, today: date) -> dict:
-    """Check one vendor. `today` is passed in (not read from the clock),
-    so tests give the same answer every time.
-
-    Returns {"passed": bool, "days_left": int, "problems": [{"code", "message"}]}.
-    Both rules always run, so the vendor hears about every problem at once.
-    """
     problems = []
     days_left = (vendor.licence_expiry - today).days
 
-    # Rule 1: licence valid for at least 30 more days
     if days_left < 0:
         problems.append({
             "code": "licence_expired",
@@ -42,7 +34,6 @@ def check_rules(vendor: VendorDocument, today: date) -> dict:
                        f"Policy requires at least {MIN_DAYS} days of validity.",
         })
 
-    # Rule 2: TRN is exactly 15 digits
     if not TRN_PATTERN.fullmatch(vendor.trn):
         problems.append({
             "code": "trn_invalid",

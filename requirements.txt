@@ -8,3 +8,4 @@ httpx>=0.27            # lets our tests call the app like a browser would
 fpdf2>=2.7          # makes the fake SAMPLE PDFs (Step 2)
 google-genai>=1.0      # official Google library to call Gemini (Step 3)
 python-dotenv>=1.0     # reads our .env file (Step 3)
+chromadb>=1.0         # local vector database for the policy search (Step 5)

@@ -38,11 +38,35 @@ Both MUST steps (FastAPI app, sample packs and answers.json) are built and verif
 ## Day 3 is done
 Both MUST steps (Step 3 extract.py, Step 4 rules.py) are built, tested and checked.
 
+## Day 4 progress
+- Owner chose not to push to GitHub before Day 7 (option A). gh CLI is not installed.
+- Step 5 DONE: data/policy/policy.md (fake SAMPLE policy, numbered clauses 1.1 to 8.2), app/rag.py (load_chunks one chunk per clause; PolicyIndex with Chroma and the free local MiniLM embedding model, rebuilt on each start; answer_question: Gemini answers from the top 3 clauses only, must cite [x.y] sections, citations are checked against the retrieved clauses, one retry, else "unverified", answers cached in .cache/rag), tests/test_rag.py (9 tests). chromadb added to requirements.txt. 35 tests passing. Real demo: the 12-day licence question retrieved 3.3, 3.2, 3.1 and the answer cited [3.3].
+- The local embedding model (about 80 MB) downloaded to ~/.cache/chroma on first run. GitHub Actions and Render will need to download it too (Day 7 and 8).
+- Step 5 owner check: ask for doubts first, then the question. Not asked yet.
+- Step 6 (eval_retrieval.py with the owner's 10 questions): not started. Ask the owner to write 10 questions or approve a draft.
+
+- Step 5 owner check: answered (4/5 and 3/5), model answer given. Owner then said the questions need Python knowledge they do not have.
+- Owner feedback applied: PLAN.md rule 13 (questions about ideas, answerable from plain-English explanation; walk through each new file section by section; plain-English comment above every block). Added beginner comments to app/extract.py, app/rules.py, app/rag.py. Behaviour unchanged: 35 tests pass and check_extract.py still hits the cache (prompt text not changed). One tiny rename inside extract.py: variable `key` became `fingerprint` in _cache_path.
+- Owner then said the detailed comments looked overwhelming. Trimmed: extract.py, rules.py, rag.py now have only a 1 to 2 line comment above each function or class and none on single lines. PLAN.md rule 13 updated to say so. Tests unchanged and passing.
+- Not yet commented: app/schema.py, app/main.py, make_samples.py, check_extract.py and the tests (these are shorter and mostly already commented). Offer if the owner wants it.
+- Changes since the first commit are not committed yet (policy.md, rag.py, test_rag.py, comments, PLAN.md, PROGRESS.md).
+
+- Step 6 DONE: owner approved the 10 questions I drafted. Built data/eval/retrieval_questions.json, eval_retrieval.py (hit rate at 3, free, no Gemini quota), tests/test_eval_questions.py (checks every expected clause exists). Result: hit rate at 3 = 10 of 10 = 100%; the correct clause was also ranked first for all 10. Honest caveat: same author wrote policy and questions and the policy has only 19 clauses, so this is an easy test; Day 16 compares improvements. 37 tests passing.
+- Step 6 owner check: answered (4/5 and 3/5), model answer given. The owner needed "9 out of 10 at top 3" explained: 10 = questions, 3 = results per search, 9 = questions with a correct clause in their top 3. No doubts left. Questions file restored (10 of 10, 37 tests pass).
+
+## Day 4 is done
+Both MUST steps (Step 5 policy.md and rag.py, Step 6 eval_retrieval.py) are built, tested and checked.
+
 ## Where we stopped
-End of Day 3. Owner is deciding whether to start Day 4 now.
+End of Day 4. Owner is deciding whether to start Day 5 now. Day 4 work is NOT committed yet (last commit cb7fbcc covers Days 1 to 3 only).
+
+## Next
+- Day 5 MUST: Step 7 LangGraph decision (approve, request documents, human review); Step 8 save approved vendors to a Google Sheet with a service account, TRN as the key, retries. OPTIONAL: simple review page. Day 5 will connect the rules to the RAG automatically and needs a free Google service account (check for any card request first).
+
+## Git
+- First commit made at the owner's request (cb7fbcc, local only, on main, not pushed). .env, .cache and .venv are ignored; a scan found no key in committed files. The public GitHub repo comes on Day 7.
 
 ## Still open
-- Nothing is committed to git yet (all files untracked).
 - fpdf2, google-genai, python-dotenv are installed in .venv and listed in requirements.txt.
 - The earlier schema question (schema accepts a 12-day licence, rules.py rejects it) is now covered by Step 4 and tests; no need to re-ask.
 

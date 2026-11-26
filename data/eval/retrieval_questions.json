@@ -1,0 +1,42 @@
+[
+  {
+    "question": "How many days of validity must a trade licence still have when a supplier applies?",
+    "expected": ["3.1"]
+  },
+  {
+    "question": "A supplier's licence runs out in 10 days. Can we accept it?",
+    "expected": ["3.3"]
+  },
+  {
+    "question": "What do we do when a supplier's licence is already out of date?",
+    "expected": ["3.2"]
+  },
+  {
+    "question": "How many digits should a supplier's tax registration number have?",
+    "expected": ["4.1"]
+  },
+  {
+    "question": "The TRN on a VAT certificate has only 13 digits. What do we ask the supplier for?",
+    "expected": ["4.2"]
+  },
+  {
+    "question": "Can we add a supplier that is already on our approved list?",
+    "expected": ["5.1"]
+  },
+  {
+    "question": "A supplier forgot to send one of the two documents. Can we still approve them?",
+    "expected": ["2.2", "2.1"]
+  },
+  {
+    "question": "The company name on the licence is different from the name on the VAT certificate. What happens?",
+    "expected": ["3.4", "6.1"]
+  },
+  {
+    "question": "Does a very large contract need any extra approval?",
+    "expected": ["6.3"]
+  },
+  {
+    "question": "Are we allowed to keep owners' Emirates ID numbers in our logs?",
+    "expected": ["8.1"]
+  }
+]
