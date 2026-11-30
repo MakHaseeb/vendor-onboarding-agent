@@ -1,9 +1,13 @@
-# Step 8b: the web app. /submit now runs the whole decision and saves approved vendors.
+# The web app. /submit runs the whole decision and saves approved vendors.
+# /submit needs the secret key in the X-API-Key header, so strangers cannot use it.
+import os
+import secrets
 from datetime import date
 from functools import lru_cache
 from typing import Optional
 
-from fastapi import FastAPI, File, UploadFile
+from dotenv import load_dotenv
+from fastapi import Depends, FastAPI, File, Header, HTTPException, UploadFile
 from google import genai
 
 from app.decide import decide
@@ -12,11 +16,27 @@ from app.rag import PolicyIndex
 from app.sheet import open_worksheet, save_vendor
 from app.tracing import step
 
+load_dotenv()
+
 # The app object. FastAPI also builds a test page for us at /docs
 app = FastAPI(title="Vendor Onboarding Agent")
 
 # Our logger. It masks personal data in every message before writing it.
 log = get_logger()
+
+
+# The password check for /submit. It refuses everyone if the server has no secret
+# set, and refuses any request whose X-API-Key header is missing or wrong.
+def require_api_key(x_api_key: Optional[str] = Header(None)) -> None:
+    expected = os.getenv("SUBMIT_API_KEY", "")
+    if not expected:
+        log.warning("submit refused: SUBMIT_API_KEY is not set on the server")
+        raise HTTPException(status_code=503, detail="Server is not configured")
+
+    # compare_digest takes the same time however many characters match
+    if x_api_key is None or not secrets.compare_digest(x_api_key.encode(), expected.encode()):
+        log.warning("submit refused: missing or wrong API key")
+        raise HTTPException(status_code=401, detail="Invalid or missing API key")
 
 
 # The next four small functions hand out the "outside" parts. They are separate
@@ -58,7 +78,7 @@ def health():
 
 # Receives the two PDFs and returns the decision. One run is one trace in Langfuse.
 # It is a plain "def" (not async) so the 5 second waits do not block other requests.
-@app.post("/submit")
+@app.post("/submit", dependencies=[Depends(require_api_key)])
 def submit(
     trade_licence: Optional[UploadFile] = File(None),
     vat_certificate: Optional[UploadFile] = File(None),

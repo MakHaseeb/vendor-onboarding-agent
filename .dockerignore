@@ -1,0 +1,16 @@
+# Things that must never be sent into the Docker build, even by mistake.
+# Secrets
+.env
+credentials.json
+*.json.key
+
+# Local clutter and things the running app does not need
+.venv
+.cache
+.git
+__pycache__
+.pytest_cache
+tests
+data/samples
+data/eval
+*.md

@@ -10,8 +10,19 @@ from app.rag import PolicyIndex
 from tests.test_extract import BAD_JSON, FakeClient
 from tests.test_sheet import FakeSheet
 
-# TestClient calls our app like a browser would, without starting a server
-client = TestClient(app)
+# The password used in these tests (a fake one, only for tests)
+TEST_KEY = "test-secret-key"
+
+# TestClient calls our app like a browser would, without starting a server.
+# "client" sends the right key. "anonymous" sends none.
+client = TestClient(app, headers={"X-API-Key": TEST_KEY})
+anonymous = TestClient(app)
+
+
+# Runs before every test: the server has the test key set.
+@pytest.fixture(autouse=True)
+def server_has_a_key(monkeypatch):
+    monkeypatch.setenv("SUBMIT_API_KEY", TEST_KEY)
 
 # Tiny fake file content (a real PDF is not needed here, the AI is fake too)
 FAKE_PDF = b"%PDF-1.4 SAMPLE"
@@ -107,3 +118,38 @@ def test_sheet_failure_sends_the_vendor_to_a_human(monkeypatch, tmp_path, index)
 
     assert body["decision"] == "human_review"
     assert "Google Sheets" in body["reason"]
+
+
+# --- the password on /submit ---
+
+def test_health_needs_no_key():
+    assert anonymous.get("/health").status_code == 200
+
+
+def test_no_key_is_refused_before_any_work_is_done(monkeypatch, tmp_path, index):
+    sheet = FakeSheet()
+    ai = use_fakes(monkeypatch, tmp_path, index, [HEALTHY_JSON], sheet)
+
+    response = anonymous.post("/submit", files=FILES)
+
+    assert response.status_code == 401
+    assert ai.calls == 0  # Gemini was never called
+    assert len(sheet.rows) == 1  # nothing was saved
+
+
+def test_wrong_key_is_refused(monkeypatch, tmp_path, index):
+    sheet = FakeSheet()
+    ai = use_fakes(monkeypatch, tmp_path, index, [HEALTHY_JSON], sheet)
+
+    response = anonymous.post("/submit", files=FILES, headers={"X-API-Key": "not-the-key"})
+
+    assert response.status_code == 401
+    assert ai.calls == 0
+
+
+def test_a_server_with_no_key_set_refuses_everyone(monkeypatch):
+    monkeypatch.delenv("SUBMIT_API_KEY")  # the server was never given a secret
+
+    response = client.post("/submit", files=FILES)  # even a request that sends a key
+
+    assert response.status_code == 503
