@@ -133,6 +133,24 @@ Both MUST steps (Step 11 twenty vendors and run_evals.py with 20 of 20, Step 12 
 - NOTE for demos and README: live requests use the REAL date, so packs written for the fixed date (25 Nov) drift. 07_jebel_ali and 08_sharjah_pest (about 25 days left now) no longer pass live; 19_hatta has 0 days left. For live demos use 01_gulf_shine, 02_desert_breeze, 06_marina_towers and 09_dubai_hills. run_evals.py is unaffected (fixed date).
 - STILL OPEN: Render approve path gave 500 (cause unknown; the owner's GOOGLE_SHEET_ID there is the short id). After the push, the reply will name the error type. README still on hold.
 
+## Render diagnosis (30 Nov 2026, after pushing 4156ae6)
+- Pushed 4156ae6 (sheet-connection fix, TRN prompt). The live address was removed from PROGRESS.md before pushing; GitHub has no mention of it.
+- Render redeployed with the new code: an approved vendor now gets human_review with "Google Sheets connection failed: FileNotFoundError" instead of a 500, so Fix 1 works in production.
+- Cause of the Render problem narrowed to a missing key file: Render's docs say Docker services see secret files at /etc/secrets/<filename>; our code reads the path in GOOGLE_CREDENTIALS (default credentials.json inside /app, which does not exist on Render). FileNotFoundError (not PermissionError) means the file is not at the path the app uses. Suspects: GOOGLE_CREDENTIALS unset or mistyped, or the secret file name is not exactly credentials.json (for example a doubled .json.json). Owner to check Environment on Render, redeploy, and re-run rsend 01_gulf_shine (expected approve + duplicate).
+- Caution seen while testing: a local server (port 8003) was still running and answered "send" calls; Render must be tested with the rsend helper.
+
+- RENDER FIXED: the GOOGLE_CREDENTIALS environment variable had not been added on Render (the screenshot showed 6 of the 7 variables). After adding it with the value /etc/secrets/credentials.json and redeploying, rsend 01_gulf_shine (explicitly aimed at Render) returned approve + saved duplicate, so Render now opens the Google Sheet. Step 13 is fully working in production.
+- Remaining open items: (a) the TRN message wording ("exactly 15 digits, but got 15 characters" when a letter is present; proposed fix in rules.py, needs the owner's OK); (b) one optional last live check that a NEW approved vendor is added from Render (for example 06_marina_towers); (c) README (on hold, no live address); (d) Phase 3 explain back; (e) uncommitted: PROGRESS.md notes since 4156ae6.
+
+- TRN WORDING FIXED (owner approved): app/rules.py has _trn_message and _digits. A TRN with letters, spaces or symbols now says "TRN must be exactly 15 digits (0 to 9) with no letters, spaces or symbols."; a TRN of only digits but the wrong length says "TRN must be exactly 15 digits, but got N digits." (singular "1 digit"). The code trn_invalid and the decision are unchanged. 5 new tests in tests/test_rules.py. 95 tests pass. Not committed or pushed yet (Render still has the old wording until a push).
+
+- Owner chose to SKIP the check questions for the live-test fixes (sheet connection handling, TRN prompt, TRN wording) for now. They can be asked later, or folded into Phase 3. The four planned questions: what /submit does when the sheet cannot be opened and why; why the live TRN read differed and what changed; why the TRN message has two wordings; why we test the deployed service too.
+- State now: uncommitted and unpushed: app/rules.py, tests/test_rules.py, PROGRESS.md (95 tests pass). README on hold. Phase 3 not started.
+
+- Step 14 DONE: README.md written (owner asked for it after testing the live service): problem with the Al Noor example, validated Mermaid flow diagram, tools table with one alternative each, results table (20 of 20 by kind) with a clear "what this does not prove", what live testing found and fixed, safety and privacy, how to run, layout, known limits, what next. It describes the deployment WITHOUT the live address. Checked before publishing: no live address, no key values, 95 tests and 20 of 20 match the text, all listed files exist.
+- Owner asked to commit and push the README plus the TRN wording fix.
+- NEXT: PHASE 3 explain back (owner explains the project in their own words, then 8 questions one at a time, each scored 1 to 5 with its own model answer, retry until right, then a short review list). The skipped live-test check questions can be folded in.
+
 ## Where we stopped (older note, Day 4)
 End of Day 4. Day 4 committed locally (3894736, on top of cb7fbcc for Days 1 to 3; not pushed). Owner was told what Day 5 involves (about 3 hours) and chose to take a break. Day 5 not started. Resume at Day 5 Step 7 when the owner says so; start with the 5 to 6 line recap.
 

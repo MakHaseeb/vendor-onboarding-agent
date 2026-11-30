@@ -69,6 +69,36 @@ def test_trn_with_spaces_fails():
     assert codes(check_rules(vendor(trn="1002 3456 7800 003"), TODAY)) == ["trn_invalid"]
 
 
+# --- The TRN message says what is actually wrong ---
+
+def message(trn):
+    return check_rules(vendor(trn=trn), TODAY)["problems"][0]["message"]
+
+
+def test_message_for_too_few_digits_counts_digits():
+    assert message("10056789010003") == "TRN must be exactly 15 digits, but got 14 digits."
+
+
+def test_message_for_too_many_digits_counts_digits():
+    assert message("1002345678000033") == "TRN must be exactly 15 digits, but got 16 digits."
+
+
+def test_message_for_one_digit_uses_the_singular():
+    assert message("1") == "TRN must be exactly 15 digits, but got 1 digit."
+
+
+def test_message_for_a_letter_does_not_contradict_itself():
+    # 15 characters, one of them a letter: must not say "15 digits, but got 15"
+    text = message("1007999999A0003")
+    assert "no letters, spaces or symbols" in text
+    assert "but got" not in text
+
+
+def test_message_for_spaces_or_dashes_names_the_stray_characters():
+    assert "no letters, spaces or symbols" in message("1002 3456 7800 003")
+    assert "no letters, spaces or symbols" in message("100-234-567-800-003")
+
+
 # --- Both rules run, so every problem is reported ---
 
 def test_two_problems_are_both_reported():
