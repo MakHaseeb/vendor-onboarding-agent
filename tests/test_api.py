@@ -1,27 +1,54 @@
+import json
+
+import chromadb
+import pytest
 from fastapi.testclient import TestClient
 
+import app.main as main
 from app.main import app
+from app.rag import PolicyIndex
+from tests.test_extract import BAD_JSON, FakeClient
+from tests.test_sheet import FakeSheet
 
 # TestClient calls our app like a browser would, without starting a server
 client = TestClient(app)
 
-# Tiny fake file content (a real PDF is not needed for this step)
+# Tiny fake file content (a real PDF is not needed here, the AI is fake too)
 FAKE_PDF = b"%PDF-1.4 SAMPLE"
+FILES = {
+    "trade_licence": ("licence.pdf", FAKE_PDF, "application/pdf"),
+    "vat_certificate": ("vat.pdf", FAKE_PDF, "application/pdf"),
+}
+
+# Far-away dates, so these tests give the same answer whatever day they run
+HEALTHY_JSON = json.dumps({"company_name": "Gulf Shine Facilities", "licence_number": "DED-200300",
+                           "licence_expiry": "2099-01-01", "trn": "100123456700003"})
+EXPIRED_JSON = json.dumps({"company_name": "Palm Grove Landscaping", "licence_number": "DED-300400",
+                           "licence_expiry": "2000-01-01", "trn": "100456789000003"})
+
+
+@pytest.fixture(scope="module")
+def index():
+    return PolicyIndex(client=chromadb.EphemeralClient(), name="test_api_policy")
+
+
+# Swaps the real AI, sheet and cache for fakes, so no Google or Gemini is touched.
+def use_fakes(monkeypatch, tmp_path, index, answers, sheet):
+    ai = FakeClient(answers)
+    monkeypatch.setattr(main, "get_index", lambda: index)
+    monkeypatch.setattr(main, "get_client", lambda: ai)
+    monkeypatch.setattr(main, "get_worksheet", lambda: sheet)
+    monkeypatch.setattr(main, "get_options", lambda: {
+        "decide": {"extract_cache": tmp_path / "extract", "rag_cache": tmp_path / "rag", "wait": 0},
+        "sheet": {"wait": 0},
+    })
+    return ai
 
 
 def test_health_is_ok():
     response = client.get("/health")
     assert response.status_code == 200
     assert response.json() == {"status": "ok"}
-
-
-def test_both_files_are_received():
-    files = {
-        "trade_licence": ("licence.pdf", FAKE_PDF, "application/pdf"),
-        "vat_certificate": ("vat.pdf", FAKE_PDF, "application/pdf"),
-    }
-    response = client.post("/submit", files=files)
-    assert response.json() == {"status": "received", "missing": []}
 
 
 def test_missing_vat_certificate_asks_for_documents():
@@ -37,3 +64,46 @@ def test_no_files_at_all_lists_both_missing():
     # No files: send a harmless text field so the request is still a form
     response = client.post("/submit", data={"note": "hello"})
     assert response.json()["missing"] == ["trade_licence", "vat_certificate"]
+
+
+def test_good_vendor_is_approved_and_saved_once(monkeypatch, tmp_path, index):
+    sheet = FakeSheet()
+    use_fakes(monkeypatch, tmp_path, index, [HEALTHY_JSON], sheet)
+
+    first = client.post("/submit", files=FILES).json()
+    second = client.post("/submit", files=FILES).json()  # same vendor again
+
+    assert first == {"decision": "approve", "saved": "added"}
+    assert second == {"decision": "approve", "saved": "duplicate"}
+    assert len(sheet.rows) == 2  # header + one vendor
+
+
+def test_expired_licence_asks_for_documents_and_saves_nothing(monkeypatch, tmp_path, index):
+    sheet = FakeSheet()
+    use_fakes(monkeypatch, tmp_path, index, [EXPIRED_JSON, "Expired licences are refused [3.2]."], sheet)
+
+    body = client.post("/submit", files=FILES).json()
+
+    assert body["decision"] == "request_documents"
+    assert "[3.2]" in body["message"]
+    assert len(sheet.rows) == 1  # only the header
+
+
+def test_unreadable_documents_go_to_a_human(monkeypatch, tmp_path, index):
+    sheet = FakeSheet()
+    use_fakes(monkeypatch, tmp_path, index, [BAD_JSON, BAD_JSON], sheet)
+
+    body = client.post("/submit", files=FILES).json()
+
+    assert body["decision"] == "human_review"
+    assert len(sheet.rows) == 1
+
+
+def test_sheet_failure_sends_the_vendor_to_a_human(monkeypatch, tmp_path, index):
+    sheet = FakeSheet(fail_times=99)
+    use_fakes(monkeypatch, tmp_path, index, [HEALTHY_JSON], sheet)
+
+    body = client.post("/submit", files=FILES).json()
+
+    assert body["decision"] == "human_review"
+    assert "Google Sheets" in body["reason"]

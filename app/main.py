@@ -1,33 +1,103 @@
+# Step 8b: the web app. /submit now runs the whole decision and saves approved vendors.
+from datetime import date
+from functools import lru_cache
 from typing import Optional
 
 from fastapi import FastAPI, File, UploadFile
+from google import genai
+
+from app.decide import decide
+from app.masking import get_logger
+from app.rag import PolicyIndex
+from app.sheet import open_worksheet, save_vendor
+from app.tracing import step
 
 # The app object. FastAPI also builds a test page for us at /docs
 app = FastAPI(title="Vendor Onboarding Agent")
 
+# Our logger. It masks personal data in every message before writing it.
+log = get_logger()
 
+
+# The next four small functions hand out the "outside" parts. They are separate
+# so tests can swap in a fake AI, a fake sheet and a temporary cache.
+# Builds the policy search once, on the first request, and reuses it.
+@lru_cache
+def get_index() -> PolicyIndex:
+    return PolicyIndex()
+
+
+# Opens the Google Sheet once and reuses the connection.
+@lru_cache
+def get_worksheet():
+    return open_worksheet()
+
+
+# Creates the Gemini client once and reuses it.
+@lru_cache
+def get_client():
+    return genai.Client()
+
+
+# Extra settings for decide and save_vendor. Empty in real use, so the defaults apply.
+def get_options() -> dict:
+    return {}
+
+
+# Writes the reply to the log (masked) and returns it to the caller.
+def _reply(response: dict) -> dict:
+    log.info("submit reply: %s", response)
+    return response
+
+
+# Is the app alive? Render will call this later.
 @app.get("/health")
 def health():
-    # "Is the app alive?" Render will call this later
     return {"status": "ok"}
 
 
+# Receives the two PDFs and returns the decision. One run is one trace in Langfuse.
+# It is a plain "def" (not async) so the 5 second waits do not block other requests.
 @app.post("/submit")
-async def submit(
-    # Both files are optional here ON PURPOSE: if one is missing,
-    # we want to reply with our own message, not a generic error.
+def submit(
     trade_licence: Optional[UploadFile] = File(None),
     vat_certificate: Optional[UploadFile] = File(None),
 ):
-    # Exact check in plain code (no AI): is each file present and not empty?
+    with step("submit") as record:
+        reply = _process(trade_licence, vat_certificate)
+        record.set(reply)
+    return reply
+
+
+# Does the real work: checks the files, runs the decision, saves approved vendors.
+def _process(trade_licence, vat_certificate) -> dict:
+    # Both files are optional here on purpose: if one is missing we reply
+    # with our own message, not a generic error.
+    files = {}
     missing = []
     for name, upload in [("trade_licence", trade_licence), ("vat_certificate", vat_certificate)]:
-        if upload is None or len(await upload.read()) == 0:
+        data = upload.file.read() if upload is not None else b""
+        files[name] = data
+        if len(data) == 0:
             missing.append(name)
 
-    # Missing a file -> the "request documents" outcome
     if missing:
-        return {"decision": "request_documents", "missing": missing}
+        return _reply({"decision": "request_documents", "missing": missing})
 
-    # Both present. Later steps (AI, rules, policy) will go here.
-    return {"status": "received", "missing": []}
+    options = get_options()
+    result = decide(files["trade_licence"], files["vat_certificate"], date.today(),
+                    get_index(), client=get_client(), **options.get("decide", {}))
+
+    if result["decision"] == "approve":
+        with step("save_to_sheet") as record:
+            saved = save_vendor(result["vendor"], get_worksheet(), **options.get("sheet", {}))
+            record.set({"status": saved["status"]})
+        # If the sheet is down after all tries, a person takes over so the vendor is not lost
+        if saved["status"] == "failed":
+            return _reply({"decision": "human_review", "reason": saved["reason"]})
+        return _reply({"decision": "approve", "saved": saved["status"]})
+
+    if result["decision"] == "request_documents":
+        return _reply({"decision": "request_documents", "message": result["message"]})
+
+    return _reply({"decision": "human_review", "reason": result["reason"]})

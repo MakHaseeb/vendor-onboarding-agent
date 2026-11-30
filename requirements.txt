@@ -11,3 +11,4 @@ python-dotenv>=1.0     # reads our .env file (Step 3)
 chromadb>=1.0         # local vector database for the policy search (Step 5)
 langgraph
 gspread
+langfuse

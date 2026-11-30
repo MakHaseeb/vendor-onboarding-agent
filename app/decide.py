@@ -10,6 +10,7 @@ from langgraph.graph import END, START, StateGraph
 from app.extract import CACHE_DIR, WAIT_SECONDS, extract_vendor
 from app.rag import ANSWER_CACHE_DIR, PolicyIndex, answer_question
 from app.rules import check_rules
+from app.tracing import step
 
 
 # The notebook that every box reads from and writes to as the vendor moves along.
@@ -40,15 +41,21 @@ def build_graph(index: PolicyIndex, today: date, client, extract_cache: Path,
 
     # Box 1: reads the two PDFs. If that fails, a human takes over.
     def extract_box(state: State) -> State:
-        result = extract_vendor(state["licence_pdf"], state["vat_pdf"], client=client,
-                                cache_dir=extract_cache, wait=wait)
+        with step("extract") as record:
+            result = extract_vendor(state["licence_pdf"], state["vat_pdf"], client=client,
+                                    cache_dir=extract_cache, wait=wait)
+            record.set({"status": result["status"], "from_cache": result.get("from_cache"),
+                        "reason": result.get("reason")})
         if result["status"] != "ok":
             return {"decision": "human_review", "reason": result["reason"]}
         return {"vendor": result["vendor"]}
 
     # Box 2: runs the exact rule checks (30 days, 15-digit TRN).
     def rules_box(state: State) -> State:
-        result = check_rules(state["vendor"], today)
+        with step("rules") as record:
+            result = check_rules(state["vendor"], today)
+            record.set({"passed": result["passed"], "days_left": result["days_left"],
+                        "problems": [problem["code"] for problem in result["problems"]]})
         if result["passed"]:
             return {"decision": "approve", "problems": []}
         return {"problems": result["problems"]}
@@ -56,14 +63,20 @@ def build_graph(index: PolicyIndex, today: date, client, extract_cache: Path,
     # Box 3: for each failed rule, finds the policy clause and writes the vendor's reply.
     def policy_box(state: State) -> State:
         lines = ["We cannot approve your application yet:"]
-        for problem in state["problems"]:
-            line = f"- {problem['message']}"
-            answer = answer_question(_question_for(problem), index, client=client,
-                                     cache_dir=rag_cache, wait=wait)
-            # Only quote the policy when the answer passed the citation check
-            if answer["status"] == "ok" and answer["sections"]:
-                line += f"\n  Policy: {answer['answer']}"
-            lines.append(line)
+        cited, unverified = [], 0
+        with step("policy_lookup", problems=[p["code"] for p in state["problems"]]) as record:
+            for problem in state["problems"]:
+                line = f"- {problem['message']}"
+                answer = answer_question(_question_for(problem), index, client=client,
+                                         cache_dir=rag_cache, wait=wait)
+                # Only quote the policy when the answer passed the citation check
+                if answer["status"] == "ok" and answer["sections"]:
+                    line += f"\n  Policy: {answer['answer']}"
+                    cited.extend(answer["sections"])
+                elif answer["status"] != "ok":
+                    unverified += 1
+                lines.append(line)
+            record.set({"cited_sections": cited, "unverified_answers": unverified})
         lines.append("Please send corrected documents.")
         return {"decision": "request_documents", "message": "\n".join(lines)}
 

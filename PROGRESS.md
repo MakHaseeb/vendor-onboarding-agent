@@ -60,6 +60,23 @@ Both MUST steps (Step 5 policy.md and rag.py, Step 6 eval_retrieval.py) are buil
 ## Day 5 is done
 Both MUST steps (Step 7 decide.py, Step 8 sheet.py with a real Google Sheet test) are built, tested and checked. Open: /submit is not yet connected to decide + sheet (not listed in PLAN.md; propose doing it first thing on Day 6 or as a small extra step). Steps 7 and 8 are not committed yet. The optional review page was not done. 46 tests passing.
 
+## Day 6 progress
+- Owner agreed: Step 8b first (connect /submit), and do masking (Step 10) BEFORE Langfuse tracing (Step 9) so personal data is never sent to Langfuse.
+- Step 8b BUILT: app/main.py /submit now reads both PDFs, runs decide() with date.today(), and for approve calls save_vendor. Responses: approve + saved (added/duplicate), request_documents + message, human_review + reason (also when the sheet fails after all tries). Outside parts come from get_index / get_worksheet / get_client / get_options so tests swap in fakes. tests/test_api.py rewritten (7 tests). 49 tests passing. Not yet run end to end with the real Gemini and the real sheet through /submit. Not committed. Owner check question and exercise for Step 8b not yet given.
+
+- Step 8b owner check answered (2, 1, 2 out of 5), three separate model answers given, no doubts. PLAN.md rule 16 updated: separate model answer per numbered question.
+- Step 10 BUILT (before Step 9, as agreed): app/masking.py (mask_text for Emirates ID / email / UAE mobile, mask_data for nested data, MaskingFilter, get_logger), one masked log line in /submit via _reply, tests/test_masking.py (20 cases incl. TRN and company names left visible). 69 tests passing. Known limit: names are not masked; PDFs still go to Gemini (free tier may use data, so SAMPLE data only). Not committed. Step 10 owner check question and exercise not yet given. Step 8b also not committed.
+
+- Step 10 owner check answered (4, 2, 4 out of 5), three separate model answers given, no doubts.
+- Step 9 BUILT: owner signed up for Langfuse (free Hobby, no card, EU region) and put the 3 keys in .env. app/tracing.py (step() records masked summaries as nested spans; tracing off if keys missing; Langfuse errors never break the agent; Langfuse mask hook also set), tracing wired into /submit (submit, save_to_sheet) and decide.py (extract, rules, policy_lookup). tests/conftest.py switches real tracing off for ALL tests (keys are in .env). tests/test_tracing.py (9 tests). langfuse 5.2.0 added to requirements.txt; .env.example updated. 78 tests passing.
+- Step 9 REAL RUN PASSED: Al Noor sample through /submit with real Gemini and real Langfuse gave request_documents quoting [3.3] and [3.2]. One trace (f9492a31...) with 4 steps: submit, extract (from cache), rules (10 days left), policy_lookup (cited 3.2, 3.3). PDFs not in the trace. Not yet viewed by the owner in the Langfuse web page. Steps 8b, 9, 10 NOT committed yet. Step 9 owner check question and exercise not yet given.
+- Day 6 MUST steps (9 and 10) are built. OPTIONAL prompt-injection test not started.
+
+- Step 9 owner check answered (3, 4, 3 out of 5), three separate model answers given, no doubts.
+
+## Day 6 is done
+Both MUST steps (Step 10 masking, Step 9 Langfuse tracing) are built, tested, checked and proven with a real run. Done in the order 10 then 9, as agreed. /submit now runs the full decision. Not done: the OPTIONAL prompt-injection test. Not committed: Steps 8b, 9 and 10 (waiting for the owner to say commit). 78 tests passing. Next: Day 7 Step 11 (20 test vendors and run_evals.py) and Step 12 (public GitHub repo; gh CLI is not installed, so the owner creates the repo and we push; check no secrets first).
+
 ## Where we stopped (older note, Day 4)
 End of Day 4. Day 4 committed locally (3894736, on top of cb7fbcc for Days 1 to 3; not pushed). Owner was told what Day 5 involves (about 3 hours) and chose to take a break. Day 5 not started. Resume at Day 5 Step 7 when the owner says so; start with the 5 to 6 line recap.
 
