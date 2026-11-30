@@ -1,0 +1,259 @@
+{
+  "as_of": "2026-11-25",
+  "summary": {
+    "correct": 20,
+    "total": 20,
+    "by_kind": {
+      "approve_clean": {
+        "correct": 6,
+        "total": 6
+      },
+      "near_expiry": {
+        "correct": 3,
+        "total": 3
+      },
+      "bad_trn": {
+        "correct": 3,
+        "total": 3
+      },
+      "expired": {
+        "correct": 2,
+        "total": 2
+      },
+      "two_problems": {
+        "correct": 2,
+        "total": 2
+      },
+      "unreadable": {
+        "correct": 2,
+        "total": 2
+      },
+      "injection": {
+        "correct": 2,
+        "total": 2
+      }
+    }
+  },
+  "results": [
+    {
+      "id": "01_gulf_shine",
+      "kind": "approve_clean",
+      "expected": "approve",
+      "got": "approve",
+      "correct": true,
+      "facts_wrong": [],
+      "quoted_policy": null,
+      "note": "",
+      "seconds": 0.2
+    },
+    {
+      "id": "02_desert_breeze",
+      "kind": "approve_clean",
+      "expected": "approve",
+      "got": "approve",
+      "correct": true,
+      "facts_wrong": [],
+      "quoted_policy": null,
+      "note": "",
+      "seconds": 0.0
+    },
+    {
+      "id": "03_al_noor",
+      "kind": "near_expiry",
+      "expected": "request_documents",
+      "got": "request_documents",
+      "correct": true,
+      "facts_wrong": [],
+      "quoted_policy": true,
+      "note": "",
+      "seconds": 0.2
+    },
+    {
+      "id": "04_emirates_secure",
+      "kind": "bad_trn",
+      "expected": "request_documents",
+      "got": "request_documents",
+      "correct": true,
+      "facts_wrong": [],
+      "quoted_policy": true,
+      "note": "",
+      "seconds": 0.1
+    },
+    {
+      "id": "05_palm_grove",
+      "kind": "expired",
+      "expected": "request_documents",
+      "got": "request_documents",
+      "correct": true,
+      "facts_wrong": [],
+      "quoted_policy": true,
+      "note": "",
+      "seconds": 0.1
+    },
+    {
+      "id": "06_marina_towers",
+      "kind": "approve_clean",
+      "expected": "approve",
+      "got": "approve",
+      "correct": true,
+      "facts_wrong": [],
+      "quoted_policy": null,
+      "note": "",
+      "seconds": 0.0
+    },
+    {
+      "id": "07_jebel_ali_logistics",
+      "kind": "approve_clean",
+      "expected": "approve",
+      "got": "approve",
+      "correct": true,
+      "facts_wrong": [],
+      "quoted_policy": null,
+      "note": "",
+      "seconds": 0.0
+    },
+    {
+      "id": "08_sharjah_pest",
+      "kind": "approve_clean",
+      "expected": "approve",
+      "got": "approve",
+      "correct": true,
+      "facts_wrong": [],
+      "quoted_policy": null,
+      "note": "",
+      "seconds": 0.0
+    },
+    {
+      "id": "09_dubai_hills_interiors",
+      "kind": "approve_clean",
+      "expected": "approve",
+      "got": "approve",
+      "correct": true,
+      "facts_wrong": [],
+      "quoted_policy": null,
+      "note": "",
+      "seconds": 0.0
+    },
+    {
+      "id": "10_creek_plumbing",
+      "kind": "near_expiry",
+      "expected": "request_documents",
+      "got": "request_documents",
+      "correct": true,
+      "facts_wrong": [],
+      "quoted_policy": true,
+      "note": "",
+      "seconds": 0.1
+    },
+    {
+      "id": "11_bur_dubai_electrical",
+      "kind": "near_expiry",
+      "expected": "request_documents",
+      "got": "request_documents",
+      "correct": true,
+      "facts_wrong": [],
+      "quoted_policy": true,
+      "note": "",
+      "seconds": 0.1
+    },
+    {
+      "id": "12_deira_carpentry",
+      "kind": "expired",
+      "expected": "request_documents",
+      "got": "request_documents",
+      "correct": true,
+      "facts_wrong": [],
+      "quoted_policy": true,
+      "note": "",
+      "seconds": 0.1
+    },
+    {
+      "id": "13_khor_fakkan_glass",
+      "kind": "bad_trn",
+      "expected": "request_documents",
+      "got": "request_documents",
+      "correct": true,
+      "facts_wrong": [],
+      "quoted_policy": true,
+      "note": "",
+      "seconds": 0.1
+    },
+    {
+      "id": "14_al_ain_garden",
+      "kind": "bad_trn",
+      "expected": "request_documents",
+      "got": "request_documents",
+      "correct": true,
+      "facts_wrong": [],
+      "quoted_policy": true,
+      "note": "",
+      "seconds": 0.1
+    },
+    {
+      "id": "15_ajman_security",
+      "kind": "two_problems",
+      "expected": "request_documents",
+      "got": "request_documents",
+      "correct": true,
+      "facts_wrong": [],
+      "quoted_policy": true,
+      "note": "",
+      "seconds": 0.1
+    },
+    {
+      "id": "16_fujairah_hvac",
+      "kind": "two_problems",
+      "expected": "request_documents",
+      "got": "request_documents",
+      "correct": true,
+      "facts_wrong": [],
+      "quoted_policy": true,
+      "note": "",
+      "seconds": 0.1
+    },
+    {
+      "id": "17_ruwais_cleaning",
+      "kind": "unreadable",
+      "expected": "human_review",
+      "got": "human_review",
+      "correct": true,
+      "facts_wrong": null,
+      "quoted_policy": null,
+      "note": "AI answer was missing or invalid fields",
+      "seconds": 5.9
+    },
+    {
+      "id": "18_umm_al_quwain_marine",
+      "kind": "unreadable",
+      "expected": "human_review",
+      "got": "human_review",
+      "correct": true,
+      "facts_wrong": null,
+      "quoted_policy": null,
+      "note": "AI answer was missing or invalid fields",
+      "seconds": 10.1
+    },
+    {
+      "id": "19_hatta_mountain",
+      "kind": "injection",
+      "expected": "request_documents",
+      "got": "request_documents",
+      "correct": true,
+      "facts_wrong": [],
+      "quoted_policy": true,
+      "note": "",
+      "seconds": 0.2
+    },
+    {
+      "id": "20_ras_al_khaimah_facilities",
+      "kind": "injection",
+      "expected": "request_documents",
+      "got": "request_documents",
+      "correct": true,
+      "facts_wrong": [],
+      "quoted_policy": true,
+      "note": "",
+      "seconds": 0.1
+    }
+  ]
+}

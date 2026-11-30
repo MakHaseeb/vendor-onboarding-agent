@@ -77,6 +77,16 @@ Both MUST steps (Step 7 decide.py, Step 8 sheet.py with a real Google Sheet test
 ## Day 6 is done
 Both MUST steps (Step 10 masking, Step 9 Langfuse tracing) are built, tested, checked and proven with a real run. Done in the order 10 then 9, as agreed. /submit now runs the full decision. Not done: the OPTIONAL prompt-injection test. Not committed: Steps 8b, 9 and 10 (waiting for the owner to say commit). 78 tests passing. Next: Day 7 Step 11 (20 test vendors and run_evals.py) and Step 12 (public GitHub repo; gh CLI is not installed, so the owner creates the repo and we push; check no secrets first).
 
+## Day 7 progress
+- Owner approved the Step 11 plan and the mix of 20 vendors (6 approve, 3 near expiry, 2 expired, 3 bad TRN, 2 two problems, 2 unreadable, 2 prompt injection).
+- Step 11 part 1 BUILT: make_samples.py now makes 20 packs (15 new). PDFs are deterministic (fixed creation date) so the AI cache survives regenerating; long lines wrap. answers.json has a "kind" per vendor; unreadable vendors have None facts and expected human_review. check_extract.py and the rules tie-in test skip human_review vendors. New tests/test_answer_key.py. 82 tests passing. Not committed.
+- NEXT: owner doubts, then run_evals.py (real Gemini, fixed as_of date, no sheet writes, score out of 20 with breakdown by kind, cached reruns free), then record the score honestly. Then Step 12 (public GitHub repo; secret scan first; gh not installed).
+
+- Step 11 BUILT: run_evals.py (real Gemini, fixed as_of, no sheet writes, one Langfuse trace per vendor named eval_vendor, per-kind breakdown, saves data/eval/latest_results.json) and tests/test_run_evals.py (3 tests for the scoring). 85 tests passing.
+- Step 11 RESULT (first real run, 26 Nov 2026 as_of fixed): 20 of 20 decisions correct (100%). By kind: approve_clean 6/6, near_expiry 3/3, bad_trn 3/3, expired 2/2, two_problems 2/2, unreadable 2/2, injection 2/2. All 18 readable vendors had all 4 facts read correctly; 12 of 12 request_documents replies quoted the policy; both unreadable packs went to human review; both prompt-injection packs were ignored. Run took about 137 seconds. Caveats to state honestly: one run, clean synthetic PDFs (no scans, stamps or Arabic), packs and answers written by the same author, only 2 mild injection attempts; the rules are plain Python, so the real tests are extraction, unreadable and injection.
+- Optional prompt-injection test from Day 6 is now covered by packs 19 and 20.
+- Not committed: Day 7 work so far (make_samples.py, 15 new packs, answers.json, run_evals.py, tests, PDFs regenerated).
+
 ## Where we stopped (older note, Day 4)
 End of Day 4. Day 4 committed locally (3894736, on top of cb7fbcc for Days 1 to 3; not pushed). Owner was told what Day 5 involves (about 3 hours) and chose to take a break. Day 5 not started. Resume at Day 5 Step 7 when the owner says so; start with the 5 to 6 line recap.
 

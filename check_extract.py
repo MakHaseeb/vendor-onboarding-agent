@@ -16,6 +16,8 @@ def main():
     key = json.loads((SAMPLES / "answers.json").read_text())
     right = 0
     for v in key["vendors"]:
+        if v["expected_decision"] == "human_review":
+            continue  # these are unreadable on purpose, run_evals.py checks them
         folder = SAMPLES / v["id"]
         result = extract_vendor(
             (folder / "trade_licence.pdf").read_bytes(),

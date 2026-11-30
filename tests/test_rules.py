@@ -76,7 +76,7 @@ def test_two_problems_are_both_reported():
     assert codes(result) == ["licence_expires_soon", "trn_invalid"]
 
 
-# --- Tie-in: rules agree with the answer key for all 5 sample vendors ---
+# --- Tie-in: rules agree with the answer key for every readable sample vendor ---
 
 def test_rules_match_answers_json():
     path = Path(__file__).parent.parent / "data/samples/answers.json"
@@ -84,6 +84,8 @@ def test_rules_match_answers_json():
     as_of = date.fromisoformat(key["as_of"])
 
     for v in key["vendors"]:
+        if v["expected_decision"] == "human_review":
+            continue  # unreadable documents never reach the rules, a person looks first
         fields = {k: v[k] for k in ("company_name", "licence_number", "licence_expiry", "trn")}
         result = check_rules(VendorDocument(**fields), as_of)
         should_pass = v["expected_decision"] == "approve"
