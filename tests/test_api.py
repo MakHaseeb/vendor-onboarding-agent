@@ -153,3 +153,21 @@ def test_a_server_with_no_key_set_refuses_everyone(monkeypatch):
     response = client.post("/submit", files=FILES)  # even a request that sends a key
 
     assert response.status_code == 503
+
+
+# --- the Google Sheet cannot even be opened ---
+
+def test_a_sheet_that_cannot_be_opened_sends_the_vendor_to_a_human(monkeypatch, tmp_path, index):
+    use_fakes(monkeypatch, tmp_path, index, [HEALTHY_JSON], FakeSheet())
+
+    def cannot_open():
+        raise FileNotFoundError("no key file")
+
+    monkeypatch.setattr(main, "get_worksheet", cannot_open)
+
+    response = client.post("/submit", files=FILES)
+
+    assert response.status_code == 200  # a normal reply, not a crash
+    body = response.json()
+    assert body["decision"] == "human_review"
+    assert body["reason"] == "Google Sheets connection failed: FileNotFoundError"

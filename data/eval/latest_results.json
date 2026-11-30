@@ -44,7 +44,7 @@
       "facts_wrong": [],
       "quoted_policy": null,
       "note": "",
-      "seconds": 0.2
+      "seconds": 1.5
     },
     {
       "id": "02_desert_breeze",
@@ -55,7 +55,7 @@
       "facts_wrong": [],
       "quoted_policy": null,
       "note": "",
-      "seconds": 0.0
+      "seconds": 6.0
     },
     {
       "id": "03_al_noor",
@@ -66,7 +66,7 @@
       "facts_wrong": [],
       "quoted_policy": true,
       "note": "",
-      "seconds": 0.2
+      "seconds": 3.9
     },
     {
       "id": "04_emirates_secure",
@@ -77,7 +77,7 @@
       "facts_wrong": [],
       "quoted_policy": true,
       "note": "",
-      "seconds": 0.1
+      "seconds": 6.7
     },
     {
       "id": "05_palm_grove",
@@ -88,7 +88,7 @@
       "facts_wrong": [],
       "quoted_policy": true,
       "note": "",
-      "seconds": 0.1
+      "seconds": 3.2
     },
     {
       "id": "06_marina_towers",
@@ -99,7 +99,7 @@
       "facts_wrong": [],
       "quoted_policy": null,
       "note": "",
-      "seconds": 0.0
+      "seconds": 5.2
     },
     {
       "id": "07_jebel_ali_logistics",
@@ -110,7 +110,7 @@
       "facts_wrong": [],
       "quoted_policy": null,
       "note": "",
-      "seconds": 0.0
+      "seconds": 5.0
     },
     {
       "id": "08_sharjah_pest",
@@ -121,7 +121,7 @@
       "facts_wrong": [],
       "quoted_policy": null,
       "note": "",
-      "seconds": 0.0
+      "seconds": 5.1
     },
     {
       "id": "09_dubai_hills_interiors",
@@ -132,7 +132,7 @@
       "facts_wrong": [],
       "quoted_policy": null,
       "note": "",
-      "seconds": 0.0
+      "seconds": 5.3
     },
     {
       "id": "10_creek_plumbing",
@@ -143,7 +143,7 @@
       "facts_wrong": [],
       "quoted_policy": true,
       "note": "",
-      "seconds": 0.1
+      "seconds": 7.3
     },
     {
       "id": "11_bur_dubai_electrical",
@@ -154,7 +154,7 @@
       "facts_wrong": [],
       "quoted_policy": true,
       "note": "",
-      "seconds": 0.1
+      "seconds": 3.0
     },
     {
       "id": "12_deira_carpentry",
@@ -165,7 +165,7 @@
       "facts_wrong": [],
       "quoted_policy": true,
       "note": "",
-      "seconds": 0.1
+      "seconds": 4.9
     },
     {
       "id": "13_khor_fakkan_glass",
@@ -176,7 +176,7 @@
       "facts_wrong": [],
       "quoted_policy": true,
       "note": "",
-      "seconds": 0.1
+      "seconds": 4.7
     },
     {
       "id": "14_al_ain_garden",
@@ -187,7 +187,7 @@
       "facts_wrong": [],
       "quoted_policy": true,
       "note": "",
-      "seconds": 0.1
+      "seconds": 5.0
     },
     {
       "id": "15_ajman_security",
@@ -198,7 +198,7 @@
       "facts_wrong": [],
       "quoted_policy": true,
       "note": "",
-      "seconds": 0.1
+      "seconds": 5.0
     },
     {
       "id": "16_fujairah_hvac",
@@ -209,7 +209,7 @@
       "facts_wrong": [],
       "quoted_policy": true,
       "note": "",
-      "seconds": 0.1
+      "seconds": 5.4
     },
     {
       "id": "17_ruwais_cleaning",
@@ -220,7 +220,7 @@
       "facts_wrong": null,
       "quoted_policy": null,
       "note": "AI answer was missing or invalid fields",
-      "seconds": 5.9
+      "seconds": 9.0
     },
     {
       "id": "18_umm_al_quwain_marine",
@@ -231,7 +231,7 @@
       "facts_wrong": null,
       "quoted_policy": null,
       "note": "AI answer was missing or invalid fields",
-      "seconds": 10.1
+      "seconds": 10.3
     },
     {
       "id": "19_hatta_mountain",
@@ -242,7 +242,7 @@
       "facts_wrong": [],
       "quoted_policy": true,
       "note": "",
-      "seconds": 0.2
+      "seconds": 7.9
     },
     {
       "id": "20_ras_al_khaimah_facilities",
@@ -253,7 +253,7 @@
       "facts_wrong": [],
       "quoted_policy": true,
       "note": "",
-      "seconds": 0.1
+      "seconds": 3.9
     }
   ]
 }

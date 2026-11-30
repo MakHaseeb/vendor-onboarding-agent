@@ -110,7 +110,12 @@ def _process(trade_licence, vat_certificate) -> dict:
 
     if result["decision"] == "approve":
         with step("save_to_sheet") as record:
-            saved = save_vendor(result["vendor"], get_worksheet(), **options.get("sheet", {}))
+            # Opening the sheet can fail too (bad key file, wrong id). Treat it like a failed save.
+            try:
+                saved = save_vendor(result["vendor"], get_worksheet(), **options.get("sheet", {}))
+            except Exception as error:
+                saved = {"status": "failed",
+                         "reason": f"Google Sheets connection failed: {type(error).__name__}"}
             record.set({"status": saved["status"]})
         # If the sheet is down after all tries, a person takes over so the vendor is not lost
         if saved["status"] == "failed":
